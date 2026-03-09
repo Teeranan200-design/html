@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบหลังบ้าน - ชัวร์ก่อนเรียน</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙️</text></svg>">
+
+    <style>
+        /* ================== 1. Base & Admin Layout ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        body { background-color: #f1f5f9; color: #1e293b; display: flex; min-height: 100vh; }
+
+        /* ================== 2. Admin Sidebar (สีเข้ม) ================== */
+        .admin-sidebar {
+            width: 260px; background-color: #0f172a; color: white;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-logo { 
+            padding: 30px 20px; font-size: 1.4rem; font-weight: 800; color: #f8fafc; 
+            text-align: center; border-bottom: 1px solid #1e293b; letter-spacing: 1px;
+        }
+        .sidebar-logo span { color: #d6336c; }
+
+        .nav-menu { flex-grow: 1; padding: 20px 0; }
+        .nav-item {
+            display: flex; align-items: center; padding: 16px 30px; color: #94a3b8; 
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; 
+            border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background-color: #1e293b; color: #f8fafc; }
+        .nav-item.active { background-color: #1e293b; color: #38bdf8; border-left: 4px solid #38bdf8; }
+        .nav-icon { font-size: 1.3rem; margin-right: 15px; width: 25px; text-align: center; }
+
+        .logout-btn {
+            padding: 20px 30px; color: #fca5a5; font-weight: bold; border-top: 1px solid #1e293b;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center;
+        }
+        .logout-btn:hover { background-color: #1e293b; color: #ef4444; }
+
+        /* ================== 3. Main Content ================== */
+        .main-content {
+            margin-left: 260px; flex-grow: 1; padding: 40px 50px; max-width: 1400px;
+        }
+
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;
+        }
+        .page-title h1 { font-size: 2rem; font-weight: 800; color: #0f172a; }
+        .page-title p { color: #64748b; margin-top: 5px; }
+        
+        .admin-profile {
+            display: flex; align-items: center; gap: 15px; background: white; 
+            padding: 10px 20px; border-radius: 50px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0; cursor: pointer;
+        }
+        .admin-avatar { font-size: 1.5rem; background: #e0f2fe; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; border-radius: 50%; }
+
+        /* ================== 4. Stat Cards (สถิติรวม) ================== */
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px;
+        }
+        .stat-card {
+            background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px; background: #38bdf8;
+        }
+        .stat-card:nth-child(2)::before { background: #d6336c; }
+        .stat-card:nth-child(3)::before { background: #10b981; }
+        .stat-card:nth-child(4)::before { background: #f59e0b; }
+
+        .stat-title { color: #64748b; font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; }
+        .stat-value { font-size: 2.2rem; font-weight: 800; color: #0f172a; }
+        .stat-trend { font-size: 0.85rem; color: #10b981; margin-top: 8px; font-weight: bold; }
+
+        /* ================== 5. Tables & Recent Activity ================== */
+        .content-grid {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 30px;
+        }
+
+        .panel-card {
+            background: white; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            border: 1px solid #e2e8f0;
+        }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+            padding-bottom: 15px; border-bottom: 1px solid #f1f5f9;
+        }
+        .panel-header h3 { font-size: 1.2rem; color: #0f172a; }
+        .view-all-btn { color: #38bdf8; font-size: 0.9rem; font-weight: bold; cursor: pointer; border: none; background: none; }
+
+        /* ตารางข้อมูล */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 15px; color: #64748b; font-size: 0.9rem; font-weight: 600; border-bottom: 2px solid #f1f5f9; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 0.95rem; vertical-align: middle; }
+        tr:hover td { background-color: #f8fafc; }
+        
+        .status-badge {
+            padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold;
+        }
+        .status-active { background: #dcfce7; color: #16a34a; }
+        .status-pending { background: #fef3c7; color: #d97706; }
+
+        .action-icon { font-size: 1.2rem; cursor: pointer; opacity: 0.6; transition: 0.2s; margin-right: 10px; }
+        .action-icon:hover { opacity: 1; transform: scale(1.1); }
+
+        /* Quick Actions List */
+        .action-list { display: flex; flex-direction: column; gap: 15px; }
+        .action-btn-large {
+            display: flex; align-items: center; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;
+            background: #f8fafc; cursor: pointer; transition: 0.2s; font-weight: 600; color: #334155;
+        }
+        .action-btn-large:hover { background: #e0f2fe; border-color: #bae6fd; color: #0284c7; }
+        .action-btn-large .icon { font-size: 1.5rem; margin-right: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="admin-sidebar">
+        <div class="sidebar-logo">⚙️ ชัวร์<span>ก่อนเรียน</span></div>
+        <nav class="nav-menu">
+            <div class="nav-item active"><span class="nav-icon">📊</span> แดชบอร์ด (ภาพรวม)</div>
+            <div class="nav-item"><span class="nav-icon">👨‍🎓</span> จัดการนักเรียน</div>
+            <div class="nav-item"><span class="nav-icon">🎒</span> จัดการติวเตอร์</div>
+            <div class="nav-item"><span class="nav-icon">📝</span> คลังข้อสอบ</div>
+            <div class="nav-item"><span class="nav-icon">⚙️</span> ตั้งค่าระบบ</div>
+        </nav>
+        <div class="logout-btn" onclick="alert('กลับสู่หน้า Login ของนักเรียน')">
+            <span class="nav-icon">🚪</span> ออกจากระบบ
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <header class="top-header">
+            <div class="page-title">
+                <h1>Overview Dashboard</h1>
+                <p>ยินดีต้อนรับผู้ดูแลระบบ ภาพรวมของแพลตฟอร์มวันนี้</p>
+            </div>
+            <div class="admin-profile">
+                <div class="admin-avatar">👑</div>
+                <div style="font-weight: 600; font-size: 0.95rem;">Super Admin</div>
+            </div>
+        </header>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-title">นักเรียนทั้งหมด (Users)</div>
+                <div class="stat-value">1,248</div>
+                <div class="stat-trend">↑ +12 คนในสัปดาห์นี้</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">ติวเตอร์ในระบบ (Tutors)</div>
+                <div class="stat-value">45</div>
+                <div class="stat-trend">↑ รออนุมัติ 3 คน</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">ข้อสอบที่ถูกทำ (Exams Taken)</div>
+                <div class="stat-value">8,590</div>
+                <div class="stat-trend">↑ +340 ครั้งในสัปดาห์นี้</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">รายได้แพลตฟอร์ม (จำลอง)</div>
+                <div class="stat-value">฿12.5k</div>
+                <div class="stat-trend" style="color: #64748b;">อัปเดตล่าสุด: วันนี้</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>นักเรียนที่เพิ่งลงทะเบียน / ทำข้อสอบ</h3>
+                    <button class="view-all-btn">ดูทั้งหมด ➔</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ชื่อนักเรียน</th>
+                            <th>เป้าหมาย</th>
+                            <th>สถานะข้อสอบ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>น้องกันต์</strong><br><span style="font-size: 0.8rem; color: #94a3b8;">gun@email.com</span></td>
+                            <td>วิศวกรรมศาสตร์ จุฬาฯ</td>
+                            <td><span class="status-badge status-active">ทำข้อสอบแล้ว</span></td>
+                            <td>
+                                <span class="action-icon" title="ดูข้อมูล">👁️</span>
+                                <span class="action-icon" title="แบนผู้ใช้">🚫</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>น้องมายด์</strong><br><span style="font-size: 0.8rem; color: #94a3b8;">mild@email.com</span></td>
+                            <td>แพทยศาสตร์ มหิดล</td>
+                            <td><span class="status-badge status-pending">ยังไม่เริ่มสอบ</span></td>
+                            <td>
+                                <span class="action-icon" title="ดูข้อมูล">👁️</span>
+                                <span class="action-icon" title="แบนผู้ใช้">🚫</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>น้องต้นกล้า</strong><br><span style="font-size: 0.8rem; color: #94a3b8;">tonkla@email.com</span></td>
+                            <td>สถาปัตยกรรมศาสตร์</td>
+                            <td><span class="status-badge status-active">ทำข้อสอบแล้ว</span></td>
+                            <td>
+                                <span class="action-icon" title="ดูข้อมูล">👁️</span>
+                                <span class="action-icon" title="แบนผู้ใช้">🚫</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h3>การจัดการด่วน (Quick Actions)</h3>
+                </div>
+                <div class="action-list">
+                    <div class="action-btn-large">
+                        <span class="icon">📝</span> เพิ่มชุดข้อสอบใหม่
+                    </div>
+                    <div class="action-btn-large">
+                        <span class="icon">✅</span> อนุมัติโปรไฟล์ติวเตอร์ (3)
+                    </div>
+                    <div class="action-btn-large">
+                        <span class="icon">📢</span> สร้างประกาศบนหน้าหลัก
+                    </div>
+                    <div class="action-btn-large" style="background: #fef2f2; border-color: #fecaca; color: #ef4444;">
+                        <span class="icon">⚠️</span> แจ้งเตือนระบบขัดข้อง
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

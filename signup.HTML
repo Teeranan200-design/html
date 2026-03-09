@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้างบัญชี - ชัวร์ก่อนเรียน</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌸</text></svg>">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* ================== ดีไซน์เดิมแบบ PC Layout ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f8fafc; background-image: linear-gradient(#f1f5f9 1px, transparent 1px), linear-gradient(90deg, #f1f5f9 1px, transparent 1px); background-size: 30px 30px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1a2b4c; }
+        .pc-container { display: flex; width: 100%; max-width: 1000px; background-color: #ffffff; min-height: 600px; border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        .brand-side { flex: 1; background: linear-gradient(135deg, #1a2b4c, #d6336c); color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 50px; text-align: center; }
+        .brand-side h1 { font-size: 2.5rem; margin-bottom: 15px; }
+        .brand-side p { font-size: 1.1rem; opacity: 0.9; line-height: 1.6; }
+        .brand-icon { font-size: 6rem; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        .form-side { flex: 1.2; padding: 60px 80px; display: flex; flex-direction: column; justify-content: center; }
+        .form-header { margin-bottom: 30px; }
+        .form-header h2 { color: #d6336c; font-size: 2rem; margin-bottom: 5px; }
+        .form-header p { color: #64748b; font-size: 1rem; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 0.95rem; color: #1a2b4c; font-weight: 600; }
+        .form-input { width: 100%; padding: 15px 20px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; outline: none; transition: 0.3s; background: #f8fafc; }
+        .form-input:focus { border-color: #ffb6c1; background: #ffffff; box-shadow: 0 0 0 4px rgba(255, 182, 193, 0.2); }
+        .btn-primary { width: 100%; background: linear-gradient(135deg, #d6336c, #db2777); color: white; border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 15px; box-shadow: 0 4px 15px rgba(214, 51, 108, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4); }
+        .switch-page { text-align: center; margin-top: 25px; font-size: 1rem; color: #64748b; }
+        .switch-page a { color: #d6336c; text-decoration: none; font-weight: bold; }
+        .switch-page a:hover { text-decoration: underline; color: #db2777; }
+        #error-msg { color: #ef4444; font-size: 0.9rem; margin-bottom: 15px; min-height: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="pc-container">
+        <div class="brand-side">
+            <div class="brand-icon">🎀</div>
+            <h1>ชัวร์ก่อนเรียน</h1>
+            <p>เตรียมความพร้อมก่อนลงสนามจริง<br>ประเมินทักษะ ค้นหาตัวเอง และฝึกทำข้อสอบ<br>เพื่อมหาลัยในฝันของคุณ</p>
+        </div>
+
+        <div class="form-side">
+            <div class="form-header">
+                <h2>สร้างประวัตินักเรียน</h2>
+                <p>ลงทะเบียนเพื่อเริ่มใช้งานระบบและเก็บสถิติการเรียน</p>
+            </div>
+
+            <div id="error-msg"></div>
+
+            <div class="form-group">
+                <label>ชื่อเล่น หรือ ชื่อจริง</label>
+                <input type="text" id="reg-name" class="form-input" placeholder="พิมพ์ชื่อของคุณ">
+            </div>
+            
+            <div class="form-group">
+                <label>อีเมล (Email)</label>
+                <input type="email" id="reg-email" class="form-input" placeholder="example@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label>รหัสผ่าน (ขั้นต่ำ 6 ตัวอักษร)</label>
+                <input type="password" id="reg-password" class="form-input" placeholder="ตั้งรหัสผ่านของคุณ">
+            </div>
+
+            <button class="btn-primary" id="signup-btn" onclick="registerUser()">สร้างบัญชี ✨</button>
+
+            <div class="switch-page">
+                มีบัญชีอยู่แล้วใช่ไหม? <a href="login.html">เข้าสู่ระบบ</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOTt40EWluRaOT-oCFWWyESJpKYRkaCjk",
+            authDomain: "work-4e101.firebaseapp.com",
+            projectId: "work-4e101",
+            storageBucket: "work-4e101.firebasestorage.app",
+            messagingSenderId: "536676366206",
+            appId: "1:536676366206:web:2ee83de88745af76c8252f"
+        };
+
+        if (!firebase.apps.length) { 
+            firebase.initializeApp(firebaseConfig); 
+        }
+        
+        // ประกาศเรียกใช้ Auth และ Database
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        function registerUser() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.getElementById('signup-btn');
+
+            errorMsg.innerText = "";
+
+            if (!name || !email || !pass) {
+                errorMsg.innerText = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
+                return;
+            }
+            if (pass.length < 6) {
+                errorMsg.innerText = "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร";
+                return;
+            }
+
+            btn.innerText = "กำลังสร้างฐานข้อมูล... 🌸";
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.8";
+
+            // 1. สร้างบัญชีผู้ใช้ในระบบ Auth
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    // 2. อัปเดตชื่อในโปรไฟล์
+                    return user.updateProfile({ displayName: name }).then(() => {
+                        
+                        // 3. 🎯 สร้างเอกสารใน Database (Firestore) เพื่อเก็บประวัตินักเรียน
+                        return db.collection("users").doc(user.uid).set({
+                            uid: user.uid,
+                            name: name,
+                            email: email,
+                            role: "student", // กำหนดสิทธิ์เป็นนักเรียน (แอดมินดูได้)
+                            targetUniversity: "ยังไม่เลือก",
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    });
+                })
+                .then(() => {
+                    alert("สร้างบัญชีและบันทึกข้อมูลสำเร็จ! ระบบกำลังพาไปหน้าหลัก");
+                    window.location.replace("index.html");
+                })
+                .catch((error) => {
+                    btn.innerText = "สร้างบัญชี ✨";
+                    btn.style.pointerEvents = "auto";
+                    btn.style.opacity = "1";
+                    
+                    if(error.code === 'auth/email-already-in-use') {
+                        errorMsg.innerText = "อีเมลนี้ถูกใช้งานไปแล้ว กรุณาใช้อีเมลอื่น";
+                    } else if(error.code === 'auth/invalid-email') {
+                        errorMsg.innerText = "รูปแบบอีเมลไม่ถูกต้อง";
+                    } else {
+                        errorMsg.innerText = "ข้อผิดพลาด: " + error.message;
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

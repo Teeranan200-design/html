@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หาพี่ติวเตอร์ - ชัวร์ก่อนเรียน</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎒</text></svg>">
+
+    <style>
+        /* ================== 1. Base & Sidebar (โครงสร้างหลัก) ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        body { background-color: #f8fafc; color: #1e293b; display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 260px; background-color: #ffffff; border-right: 1px solid #e2e8f0;
+            display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 100;
+        }
+        
+        .sidebar-logo { padding: 30px 20px; font-size: 1.5rem; font-weight: 800; color: #d6336c; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        .nav-menu { flex-grow: 1; padding: 20px 0; }
+        .nav-item {
+            display: flex; align-items: center; padding: 16px 30px; color: #64748b; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: 0.2s; border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background-color: #fdf2f8; color: #d6336c; }
+        .nav-item.active { background-color: #fdf2f8; color: #d6336c; border-left: 4px solid #d6336c; }
+        .nav-icon { font-size: 1.4rem; margin-right: 15px; }
+
+        /* ================== 2. Main Layout (พื้นที่เนื้อหา) ================== */
+        .main-content {
+            margin-left: 260px; flex-grow: 1; padding: 50px; max-width: 1400px;
+        }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px;
+        }
+        .page-title h1 { font-size: 2.5rem; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+        .page-title p { color: #64748b; font-size: 1.1rem; }
+
+        /* ================== 3. Search & Filters (ระบบค้นหาทันสมัย) ================== */
+        .search-container {
+            display: flex; gap: 20px; margin-bottom: 35px; align-items: center;
+        }
+        .search-box {
+            flex-grow: 1; position: relative;
+        }
+        .search-box input {
+            width: 100%; padding: 18px 25px; padding-left: 55px; border-radius: 16px; border: none;
+            background: #ffffff; box-shadow: 0 4px 20px rgba(0,0,0,0.04); font-size: 1.1rem; outline: none; transition: 0.3s;
+        }
+        .search-box input:focus { box-shadow: 0 4px 25px rgba(214, 51, 108, 0.15); }
+        .search-icon {
+            position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: #94a3b8;
+        }
+
+        .filter-tags {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .filter-tags::-webkit-scrollbar { display: none; }
+        .tag {
+            padding: 10px 20px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px;
+            color: #475569; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s; white-space: nowrap;
+        }
+        .tag:hover { border-color: #d6336c; color: #d6336c; }
+        .tag.active { background: #d6336c; color: #ffffff; border-color: #d6336c; box-shadow: 0 4px 10px rgba(214, 51, 108, 0.2); }
+
+        /* ================== 4. Tutor Grid (การ์ดติวเตอร์) ================== */
+        .tutor-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px;
+        }
+
+        .tutor-card {
+            background: #ffffff; border-radius: 24px; padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid #f1f5f9;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .tutor-card:hover {
+            transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-color: #fbcfe8;
+        }
+        .tutor-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, #d6336c, #fda4af); opacity: 0; transition: 0.3s;
+        }
+        .tutor-card:hover::before { opacity: 1; }
+
+        .tutor-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .tutor-avatar {
+            width: 70px; height: 70px; border-radius: 50%; background: #fdf2f8;
+            display: flex; justify-content: center; align-items: center; font-size: 2.5rem; margin-right: 18px; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .tutor-info h3 { font-size: 1.3rem; color: #0f172a; font-weight: 800; margin-bottom: 4px; }
+        .tutor-info p { font-size: 0.95rem; color: #64748b; font-weight: 500; }
+        .rating { color: #fbbf24; font-size: 0.9rem; margin-top: 5px; }
+
+        .tutor-subjects { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .subject-badge {
+            background: #f1f5f9; color: #334155; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+        }
+        .subject-badge.primary { background: #fdf2f8; color: #d6336c; }
+
+        .tutor-bio {
+            color: #475569; font-size: 0.95rem; line-height: 1.6; margin-bottom: 25px; flex-grow: 1;
+        }
+
+        .chat-btn {
+            background: linear-gradient(135deg, #1e293b, #0f172a); color: white; border: none; padding: 16px; border-radius: 14px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%;
+        }
+        .chat-btn:hover { background: linear-gradient(135deg, #d6336c, #be185d); box-shadow: 0 8px 20px rgba(214, 51, 108, 0.25); transform: translateY(-2px); }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">🌸 ชัวร์ก่อนเรียน</div>
+        <nav class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='index.html'"><span class="nav-icon">🏫</span> หน้าหลัก</div>
+            <div class="nav-item active"><span class="nav-icon">🎒</span> หาพี่ติวเตอร์</div>
+            <div class="nav-item"><span class="nav-icon">💬</span> กล่องข้อความ</div>
+            <div class="nav-item"><span class="nav-icon">🗓️</span> ตารางเรียน</div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div class="page-title">
+                <h1>หาพี่ติวเตอร์ที่ใช่ 🎯</h1>
+                <p>เลือกติวเตอร์รุ่นพี่ที่ตรงกับสไตล์การเรียนและเป้าหมายของคุณ</p>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="ค้นหาวิชา, ชื่อติวเตอร์ หรือมหาวิทยาลัย...">
+            </div>
+        </div>
+
+        <div class="filter-tags">
+            <div class="tag active">ทั้งหมด</div>
+            <div class="tag">วิศวกรรมศาสตร์</div>
+            <div class="tag">ศิลปะและการออกแบบ</div>
+            <div class="tag">โปรแกรมมิ่ง</div>
+            <div class="tag">ภาษาต่างประเทศ</div>
+        </div>
+
+        <div class="tutor-grid">
+            
+            <div class="tutor-card">
+                <div class="tutor-header">
+                    <div class="tutor-avatar">⚡</div>
+                    <div class="tutor-info">
+                        <h3>พี่นิว</h3>
+                        <p>วิศวกรรมไฟฟ้า (ปี 4)</p>
+                        <div class="rating">⭐⭐⭐⭐⭐ (48 รีวิว)</div>
+                    </div>
+                </div>
+                <div class="tutor-subjects">
+                    <span class="subject-badge primary">Electronics</span>
+                    <span class="subject-badge">Circuit Design</span>
+                </div>
+                <div class="tutor-bio">
+                    ติวเข้มอิเล็กทรอนิกส์ เชี่ยวชาญการออกแบบและคำนวณวงจรขยายสัญญาณ BJT เน้นการต่อวงจรแบบ Direct Coupling (อธิบายทฤษฎีแน่น ไม่ใช้คาปาซิเตอร์) เข้าใจง่าย เอาไปใช้สอบและทำโปรเจกต์ได้จริง
+                </div>
+                <button class="chat-btn" onclick="alert('เปิดหน้าแชทกับ พี่นิว 💬')">
+                    <span>💬</span> ทักแชทสอบถาม
+                </button>
+            </div>
+
+            <div class="tutor-card">
+                <div class="tutor-header">
+                    <div class="tutor-avatar">🔬</div>
+                    <div class="tutor-info">
+                        <h3>พี่แม็ค</h3>
+                        <p>วิศวกรรมวัสดุ (ป.โท)</p>
+                        <div class="rating">⭐⭐⭐⭐⭐ (112 รีวิว)</div>
+                    </div>
+                </div>
+                <div class="tutor-subjects">
+                    <span class="subject-badge primary">Materials Eng.</span>
+                    <span class="subject-badge">Metallurgy</span>
+                </div>
+                <div class="tutor-bio">
+                    ปูพื้นฐานวิศวกรรมวัสดุให้แน่นปึก! ติวเจาะลึกการอ่าน Phase Diagrams, หลักการอบชุบทางความร้อนของเหล็ก (Heat Treatment) และกลไกการเกิดสนิม (Corrosion) ทริคจำเพียบ
+                </div>
+                <button class="chat-btn" onclick="alert('เปิดหน้าแชทกับ พี่แม็ค 💬')">
+                    <span>💬</span> ทักแชทสอบถาม
+                </button>
+            </div>
+
+            <div class="tutor-card">
+                <div class="tutor-header">
+                    <div class="tutor-avatar">📐</div>
+                    <div class="tutor-info">
+                        <h3>พี่ดราฟ</h3>
+                        <p>สถาปัตยกรรมศาสตร์</p>
+                        <div class="rating">⭐⭐⭐⭐.5 (34 รีวิว)</div>
+                    </div>
+                </div>
+                <div class="tutor-subjects">
+                    <span class="subject-badge primary">AutoCAD</span>
+                    <span class="subject-badge">Engineering Drawing</span>
+                </div>
+                <div class="tutor-bio">
+                    สอนเขียนแบบด้วยโปรแกรม AutoCAD ตั้งแต่ศูนย์จนถึงระดับโปรเจกต์ เน้นสอนใช้ Command และคีย์ลัดต่างๆ ให้ทำงานได้ไวขึ้น ตรวจแบบละเอียดยิบ
+                </div>
+                <button class="chat-btn" onclick="alert('เปิดหน้าแชทกับ พี่ดราฟ 💬')">
+                    <span>💬</span> ทักแชทสอบถาม
+                </button>
+            </div>
+
+            <div class="tutor-card">
+                <div class="tutor-header">
+                    <div class="tutor-avatar">🎨</div>
+                    <div class="tutor-info">
+                        <h3>พี่จิ๊บ</h3>
+                        <p>ดิจิทัลอาร์ต (ปี 3)</p>
+                        <div class="rating">⭐⭐⭐⭐⭐ (89 รีวิว)</div>
+                    </div>
+                </div>
+                <div class="tutor-subjects">
+                    <span class="subject-badge primary">Digital Painting</span>
+                    <span class="subject-badge">Illustration</span>
+                </div>
+                <div class="tutor-bio">
+                    สอนวาดรูปและลงสี Digital Art สไตล์อนิเมะ เน้นการจัดแสงและลงสีบรรยากาศแบบ Studio Ghibli (เช่นฉากจาก Spirited Away หรือ Howl's Moving Castle) รับสอนทั้งบน iPad และ PC
+                </div>
+                <button class="chat-btn" onclick="alert('เปิดหน้าแชทกับ พี่จิ๊บ 💬')">
+                    <span>💬</span> ทักแชทสอบถาม
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

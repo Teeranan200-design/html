@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - ชัวร์ก่อนเรียน</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌸</text></svg>">
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        /* ================== PC Layout Base ================== */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+        }
+        
+        body { 
+            background-color: #f8fafc; 
+            /* ลายตารางจางๆ ให้ดูเหมือนสมุดโน้ตบน PC */
+            background-image: linear-gradient(#f1f5f9 1px, transparent 1px), linear-gradient(90deg, #f1f5f9 1px, transparent 1px); 
+            background-size: 30px 30px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            color: #1a2b4c;
+        }
+
+        /* Container หลักสำหรับ PC */
+        .pc-container { 
+            display: flex;
+            width: 100%;
+            max-width: 900px; 
+            background-color: #ffffff; 
+            min-height: 550px; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1); 
+            overflow: hidden;
+        }
+
+        /* ฝั่งซ้าย: แบรนดิ้ง */
+        .brand-side {
+            flex: 1;
+            background: linear-gradient(135deg, #1a2b4c, #2d3748);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            text-align: center;
+        }
+
+        .brand-side h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #ffebf0;
+        }
+
+        .brand-side p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+
+        .brand-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* ฝั่งขวา: ฟอร์มล็อกอิน */
+        .form-side {
+            flex: 1;
+            padding: 60px 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header { margin-bottom: 35px; }
+        .form-header h2 { color: #1a2b4c; font-size: 2.2rem; margin-bottom: 8px; }
+        .form-header p { color: #d6336c; font-size: 1.1rem; font-weight: bold; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 0.95rem; 
+            color: #1a2b4c; 
+            font-weight: 600; 
+        }
+        
+        .form-input { 
+            width: 100%; 
+            padding: 15px 20px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 12px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: 0.3s; 
+            background: #f8fafc; 
+        }
+        .form-input:focus { 
+            border-color: #1a2b4c; 
+            background: #ffffff; 
+            box-shadow: 0 0 0 4px rgba(26, 43, 76, 0.1);
+        }
+
+        .btn-primary { 
+            width: 100%; 
+            background: #1a2b4c; 
+            color: white; 
+            border: none; 
+            padding: 16px; 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            margin-top: 15px; 
+            box-shadow: 0 4px 15px rgba(26, 43, 76, 0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: #2d3748;
+            box-shadow: 0 8px 20px rgba(26, 43, 76, 0.3);
+        }
+        .btn-primary:active { transform: translateY(1px); }
+
+        .switch-page { 
+            text-align: center; 
+            margin-top: 30px; 
+            font-size: 1rem; 
+            color: #64748b; 
+        }
+        .switch-page a { 
+            color: #d6336c; 
+            text-decoration: none; 
+            font-weight: bold; 
+            transition: 0.2s;
+        }
+        .switch-page a:hover { text-decoration: underline; color: #db2777; }
+
+        #error-msg { 
+            color: #ef4444; 
+            font-size: 0.9rem; 
+            margin-bottom: 15px; 
+            min-height: 20px; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pc-container">
+        <div class="brand-side">
+            <div class="brand-icon">🏫</div>
+            <h1>ยินดีต้อนรับกลับมา</h1>
+            <p>ชัวร์ก่อนเรียน<br>ระบบประเมินความพร้อมและฝึกทำข้อสอบ<br>เพื่อมุ่งสู่มหาวิทยาลัยในฝัน</p>
+        </div>
+
+        <div class="form-side">
+            <div class="form-header">
+                <h2>เข้าสู่ระบบ</h2>
+                <p>กรุณาลงชื่อเข้าใช้งานเพื่อไปต่อ 🌸</p>
+            </div>
+
+            <div id="error-msg"></div>
+
+            <div class="form-group">
+                <label>อีเมล (Email)</label>
+                <input type="email" id="login-email" class="form-input" placeholder="example@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label>รหัสผ่าน (Password)</label>
+                <input type="password" id="login-password" class="form-input" placeholder="กรอกรหัสผ่านของคุณ">
+            </div>
+
+            <button class="btn-primary" id="login-btn" onclick="loginUser()">เข้าสู่ระบบ ➔</button>
+
+            <div class="switch-page">
+                นักเรียนใหม่ใช่ไหม? <a href="signup.html">สร้างบัญชีเลย</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        localStorage.clear(); // เคลียร์ความจำขยะตามโค้ดเดิม
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOTt40EWluRaOT-oCFWWyESJpKYRkaCjk",
+            authDomain: "work-4e101.firebaseapp.com",
+            projectId: "work-4e101",
+            storageBucket: "work-4e101.firebasestorage.app",
+            messagingSenderId: "536676366206",
+            appId: "1:536676366206:web:2ee83de88745af76c8252f"
+        };
+
+        // ใช้คำสั่งนี้เท่านั้น
+        if (!firebase.apps.length) { 
+            firebase.initializeApp(firebaseConfig); 
+        }
+        const auth = firebase.auth();
+
+        auth.onAuthStateChanged((user) => {
+            if (user) { window.location.replace("index.html"); }
+        });
+
+        function loginUser() {
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const btn = document.getElementById('login-btn');
+
+            // เคลียร์ข้อความแจ้งเตือนเดิม
+            errorMsg.innerText = "";
+
+            if (!email || !pass) {
+                errorMsg.innerText = "กรุณากรอกข้อมูลให้ครบถ้วน";
+                return;
+            }
+
+            btn.innerText = "กำลังตรวจสอบ... 🌸";
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.8";
+
+            auth.signInWithEmailAndPassword(email, pass)
+                .catch((error) => {
+                    btn.innerText = "เข้าสู่ระบบ ➔";
+                    btn.style.pointerEvents = "auto";
+                    btn.style.opacity = "1";
+                    
+                    if(error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                        errorMsg.innerText = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+                    } else if(error.code === 'auth/invalid-email') {
+                        errorMsg.innerText = "รูปแบบอีเมลไม่ถูกต้อง";
+                    } else {
+                        errorMsg.innerText = "เกิดข้อผิดพลาด: " + error.message;
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>กล่องข้อความ - ชัวร์ก่อนเรียน</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
+
+    <style>
+        /* ================== 1. Base & Sidebar (โครงสร้างหลัก) ================== */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        
+        body { background-color: #f8fafc; color: #1e293b; display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar {
+            width: 280px; background-color: #ffffff; border-right: 1px solid #e2e8f0;
+            display: flex; flex-direction: column; flex-shrink: 0; z-index: 100;
+        }
+        
+        .sidebar-logo { padding: 30px 20px; font-size: 1.6rem; font-weight: 800; color: #d6336c; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        .nav-menu { flex-grow: 1; padding: 20px 0; }
+        .nav-item {
+            display: flex; align-items: center; padding: 18px 30px; color: #64748b; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: 0.2s; border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background-color: #fdf2f8; color: #d6336c; }
+        .nav-item.active { background-color: #fdf2f8; color: #d6336c; border-left: 4px solid #d6336c; }
+        .nav-icon { font-size: 1.4rem; margin-right: 15px; }
+
+        /* ================== 2. Chat Layout (พื้นที่แชทหลัก) ================== */
+        .main-content {
+            flex-grow: 1; display: flex; padding: 30px; gap: 20px; max-width: 1400px; margin: 0 auto;
+        }
+
+        .chat-container {
+            display: flex; width: 100%; background: #ffffff; border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; overflow: hidden;
+        }
+
+        /* ================== 3. Contacts List (ฝั่งซ้าย: รายชื่อคนคุย) ================== */
+        .contacts-panel {
+            width: 350px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; background: #fafafa;
+        }
+        
+        .contacts-header { padding: 25px; border-bottom: 1px solid #e2e8f0; background: #ffffff; }
+        .contacts-header h2 { font-size: 1.4rem; color: #0f172a; font-weight: 800; margin-bottom: 15px; }
+        
+        .search-chat {
+            width: 100%; padding: 12px 15px; border-radius: 12px; border: 1px solid #cbd5e1;
+            background: #f1f5f9; font-size: 0.95rem; outline: none; transition: 0.2s;
+        }
+        .search-chat:focus { border-color: #d6336c; background: #ffffff; box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.1); }
+
+        .contacts-list { overflow-y: auto; flex-grow: 1; }
+        
+        .contact-item {
+            display: flex; align-items: center; padding: 20px 25px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: 0.2s;
+        }
+        .contact-item:hover { background: #ffffff; }
+        .contact-item.active { background: #ffffff; border-left: 4px solid #d6336c; }
+        
+        .contact-avatar {
+            width: 50px; height: 50px; border-radius: 50%; background: #e0f2fe; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; margin-right: 15px; flex-shrink: 0;
+        }
+        .contact-info { flex-grow: 1; overflow: hidden; }
+        .contact-name { font-weight: 700; color: #1e293b; font-size: 1.05rem; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .contact-time { font-size: 0.75rem; color: #94a3b8; font-weight: normal; }
+        .contact-msg { font-size: 0.9rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .unread-badge {
+            background: #ef4444; color: white; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-left: auto;
+        }
+
+        /* ================== 4. Chat Window (ฝั่งขวา: หน้าต่างแชท) ================== */
+        .chat-window {
+            flex-grow: 1; display: flex; flex-direction: column; background: #ffffff; position: relative;
+        }
+
+        /* Header หน้าแชท */
+        .chat-header {
+            padding: 20px 30px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.95); backdrop-filter: blur(5px); z-index: 10;
+        }
+        .chat-header-info { display: flex; align-items: center; }
+        .chat-header-status {
+            width: 10px; height: 10px; background: #10b981; border-radius: 50%; display: inline-block; margin-right: 8px;
+        }
+        .header-actions button {
+            background: none; border: none; font-size: 1.4rem; color: #64748b; cursor: pointer; margin-left: 15px; transition: 0.2s;
+        }
+        .header-actions button:hover { color: #d6336c; transform: scale(1.1); }
+
+        /* พื้นที่ข้อความ */
+        .chat-messages {
+            flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;
+            background-color: #fafafa;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px); background-size: 20px 20px;
+        }
+
+        .message { display: flex; max-width: 70%; flex-direction: column; }
+        
+        .msg-received { align-self: flex-start; }
+        .msg-received .msg-bubble {
+            background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0;
+            border-radius: 20px 20px 20px 4px; padding: 14px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        
+        .msg-sent { align-self: flex-end; }
+        .msg-sent .msg-bubble {
+            background: linear-gradient(135deg, #d6336c, #be185d); color: #ffffff;
+            border-radius: 20px 20px 4px 20px; padding: 14px 20px; box-shadow: 0 4px 15px rgba(214, 51, 108, 0.2);
+        }
+
+        .msg-time { font-size: 0.75rem; color: #94a3b8; margin-top: 5px; align-self: flex-end; }
+        .msg-received .msg-time { align-self: flex-start; }
+
+        /* พื้นที่พิมพ์ข้อความ */
+        .chat-input-area {
+            padding: 20px 30px; border-top: 1px solid #e2e8f0; background: #ffffff; display: flex; align-items: center; gap: 15px;
+        }
+        .attach-btn {
+            background: #f1f5f9; border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: #64748b; transition: 0.2s;
+        }
+        .attach-btn:hover { background: #e2e8f0; color: #1e293b; }
+        
+        .chat-input {
+            flex-grow: 1; padding: 15px 25px; border: 1px solid #cbd5e1; border-radius: 25px;
+            font-size: 1rem; outline: none; transition: 0.2s; background: #f8fafc;
+        }
+        .chat-input:focus { border-color: #d6336c; background: #ffffff; }
+        
+        .send-btn {
+            background: #d6336c; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(214, 51, 108, 0.3);
+        }
+        .send-btn:hover { transform: scale(1.05); background: #be185d; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">🌸 ชัวร์ก่อนเรียน</div>
+        <nav class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='index.html'"><span class="nav-icon">🏫</span> หน้าหลัก</div>
+            <div class="nav-item" onclick="window.location.href='tutor.html'"><span class="nav-icon">🎒</span> หาพี่ติวเตอร์</div>
+            <div class="nav-item active"><span class="nav-icon">💬</span> กล่องข้อความ</div>
+            <div class="nav-item"><span class="nav-icon">🗓️</span> ตารางเรียน</div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="chat-container">
+            
+            <div class="contacts-panel">
+                <div class="contacts-header">
+                    <h2>ข้อความ (Messages)</h2>
+                    <input type="text" class="search-chat" placeholder="🔍 ค้นหาแชท...">
+                </div>
+                
+                <div class="contacts-list">
+                    <div class="contact-item active">
+                        <div class="contact-avatar">⚡</div>
+                        <div class="contact-info">
+                            <div class="contact-name">พี่นิว (วิศวะไฟฟ้า) <span class="contact-time">10:42</span></div>
+                            <div class="contact-msg">ได้เลยครับ เดี๋ยวพี่ส่งโจทย์ให้ลองทำดูก่อนนะ</div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-avatar" style="background: #dcfce7;">🔬</div>
+                        <div class="contact-info">
+                            <div class="contact-name">พี่แม็ค (วัสดุ) <span class="contact-time">เมื่อวาน</span></div>
+                            <div class="contact-msg" style="font-weight: bold; color: #1e293b;">น้องดูสรุปเรื่อง Phase Diagram หรือยังครับ?</div>
+                        </div>
+                        <div class="unread-badge">1</div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-avatar" style="background: #fef3c7;">🎨</div>
+                        <div class="contact-info">
+                            <div class="contact-name">พี่จิ๊บ (ดิจิทัลอาร์ต) <span class="contact-time">จันทร์</span></div>
+                            <div class="contact-msg">ขอบคุณสำหรับผลงานที่ส่งมาครับ เก่งมาก!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-window">
+                
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="contact-avatar" style="width: 45px; height: 45px; margin-right: 15px;">⚡</div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: #0f172a;">พี่นิว (ติวเตอร์วิศวะไฟฟ้า)</h3>
+                            <p style="font-size: 0.85rem; color: #64748b;"><span class="chat-header-status"></span>กำลังออนไลน์</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button title="โทรศัพท์">📞</button>
+                        <button title="วิดีโอคอล">📹</button>
+                        <button title="ข้อมูลเพิ่มเติม">ℹ️</button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div style="text-align: center; color: #94a3b8; font-size: 0.85rem; margin-bottom: 10px;">วันนี้</div>
+                    
+                    <div class="message msg-sent">
+                        <div class="msg-bubble">สวัสดีครับพี่นิว ผมอยากให้พี่ช่วยติวเรื่องวงจรขยายสัญญาณ BJT ให้หน่อยครับ พรุ่งนี้มีสอบย่อย 😭</div>
+                        <div class="msg-time">10:30</div>
+                    </div>
+
+                    <div class="message msg-received">
+                        <div class="msg-bubble">สวัสดีครับน้อง! ได้เลยครับ บทนี้ออกสอบบ่อยซะด้วย</div>
+                        <div class="msg-time">10:35</div>
+                    </div>
+                    
+                    <div class="message msg-received">
+                        <div class="msg-bubble">อาจารย์ที่มหาลัยเน้นให้ต่อวงจรแบบไหนครับ? มีใช้ Capacitor ด้วยไหม หรือต่อตรง (Direct Coupling) เลย?</div>
+                        <div class="msg-time">10:36</div>
+                    </div>
+
+                    <div class="message msg-sent">
+                        <div class="msg-bubble">เน้นแบบ Direct Coupling ครับ ไม่ใช้คาปาซิเตอร์เลยครับพี่</div>
+                        <div class="msg-time">10:40</div>
+                    </div>
+
+                    <div class="message msg-received">
+                        <div class="msg-bubble">โอเค ชัดเจน! งั้นต้องระวังเรื่อง DC Bias ให้ดีๆ เพราะมันจะกวนกันได้ง่าย</div>
+                        <div class="msg-time">10:41</div>
+                    </div>
+                    
+                    <div class="message msg-received">
+                        <div class="msg-bubble">ได้เลยครับ เดี๋ยวพี่ส่งโจทย์ให้ลองทำดูก่อนนะ ลองคำนวณหาค่า Vce ดูก่อนว่าได้เท่าไหร่</div>
+                        <div class="msg-time">10:42</div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <button class="attach-btn" title="แนบไฟล์หรือรูปภาพ">📎</button>
+                    <input type="text" id="message-input" class="chat-input" placeholder="พิมพ์ข้อความที่นี่..." onkeypress="handleEnter(event)">
+                    <button class="send-btn" onclick="sendMessage()" title="ส่งข้อความ">➤</button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+      
+       // 🛑 อย่าลืมเอา API Key ของจริงมาใส่ตรงนี้นะครับ!
+        const GEMINI_API_KEY = 'AIzaSyDTfavz7ZQFI-c0ss3VHwq0INnqCj5dIv0'; 
+
+        async function sendMessage() {
+            const inputField = document.getElementById('message-input');
+            const messageText = inputField.value.trim();
+            const chatBox = document.getElementById('chat-messages');
+
+            if (messageText === "") return;
+
+            // 1. แสดงข้อความที่เราพิมพ์ส่งไป
+            const timeNow = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const myMessageHTML = `
+                <div class="message msg-sent">
+                    <div class="msg-bubble">${messageText}</div>
+                    <div class="msg-time">${timeNow}</div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', myMessageHTML);
+            inputField.value = ""; 
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 2. แสดงสถานะ "กำลังพิมพ์..."
+            const typingId = "typing-" + Date.now();
+            const typingHTML = `
+                <div class="message msg-received" id="${typingId}">
+                    <div class="msg-bubble" style="color: #94a3b8; font-style: italic;">พี่นิว กำลังพิมพ์... ✍️</div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', typingHTML);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 3. ส่งข้อความไปหา Gemini AI
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+                
+                const promptContext = "คุณคือ 'พี่นิว' ติวเตอร์วิศวะไฟฟ้าและฟิสิกส์สุดหล่อ ใจดี เป็นกันเอง คอยตอบคำถามนักเรียนมัธยมปลาย ตอบให้กระชับ เข้าใจง่าย มีอีโมจิประกอบ: ";
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptContext + messageText }] }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                // เช็คว่า API ส่ง Error กลับมาหรือเปล่า (เช่น ลืมใส่ API Key หรือ คีย์ผิด)
+                if (data.error) {
+                    console.error("API Error Details:", data.error);
+                    throw new Error(data.error.message);
+                }
+                
+                // ดึงข้อความที่ AI ตอบกลับมา
+                if (data.candidates && data.candidates.length > 0) {
+                    let aiReply = data.candidates[0].content.parts[0].text;
+                    
+                    aiReply = aiReply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    aiReply = aiReply.replace(/\n/g, '<br>');
+
+                    document.getElementById(typingId).remove();
+
+                    const replyTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    const aiMessageHTML = `
+                        <div class="message msg-received">
+                            <div class="msg-bubble">${aiReply}</div>
+                            <div class="msg-time">${replyTime}</div>
+                        </div>
+                    `;
+                    chatBox.insertAdjacentHTML('beforeend', aiMessageHTML);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                } else {
+                    throw new Error("ไม่มีข้อมูลตอบกลับจาก AI");
+                }
+
+            } catch (error) {
+                console.error("Full Error:", error);
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                
+                // แจ้งเตือน Error ให้ชัดเจนขึ้น
+                const errorHTML = `
+                    <div class="message msg-received">
+                        <div class="msg-bubble" style="color: red; font-weight: bold;">
+                            ขออภัยครับ เชื่อมต่อ API ไม่สำเร็จ 😅<br>
+                            <span style="font-size: 0.8rem; font-weight: normal;">(เช็ค API Key ของคุณ และอย่าลืมเปิดผ่าน Live Server นะครับ)</span>
+                        </div>
+                    </div>
+                `;
+                chatBox.insertAdjacentHTML('beforeend', errorHTML);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>
